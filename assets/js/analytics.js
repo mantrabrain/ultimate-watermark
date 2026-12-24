@@ -163,7 +163,40 @@ window.wp.i18n = window.wp.i18n || {
             if ($rateEl.length) $rateEl.text(rate + '%');
         },
 
+        // Overlay a friendly message on a chart that has nothing to plot.
+        toggleChartEmpty: function(canvasId, isEmpty, message) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || !canvas.parentNode) return;
+            let box = canvas.parentNode.querySelector('.uw-chart-empty');
+            if (!isEmpty) {
+                if (box) box.remove();
+                return;
+            }
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'uw-chart-empty';
+                box.innerHTML = '<span class="dashicons dashicons-chart-bar" aria-hidden="true"></span><span class="uw-chart-empty-text"></span>';
+                canvas.parentNode.appendChild(box);
+            }
+            box.querySelector('.uw-chart-empty-text').textContent = message;
+        },
+
+        hasData: function(chartData) {
+            if (!chartData || !Array.isArray(chartData.data) || !chartData.data.length) return false;
+            return chartData.data.some(function(v) { return Number(v) > 0; });
+        },
+
         renderCharts: function(data, chartId = null) {
+            const __ = (window.wp && wp.i18n) ? wp.i18n.__ : function(s) { return s; };
+            if (data) {
+                this.toggleChartEmpty('templates-chart', !this.hasData(data.template_performance),
+                    __('No watermark has been applied yet. Usage per watermark appears here once images are processed.', 'ultimate-watermark'));
+                this.toggleChartEmpty('sizes-chart', !this.hasData(data.image_size_distribution),
+                    __('No watermarked image sizes yet.', 'ultimate-watermark'));
+                const pt = data.image_protection_trends || {};
+                this.toggleChartEmpty('protection-chart', !((Number(pt.protected) || 0) + (Number(pt.unprotected) || 0) > 0),
+                    __('No images uploaded in this period.', 'ultimate-watermark'));
+            }
             if (!chartId || chartId === 'usage-over-time') {
                 this.renderWatermarkUsageChart(data.watermark_usage_over_time, 'auto');
             }
@@ -286,7 +319,7 @@ window.wp.i18n = window.wp.i18n || {
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom',
+                            display: false,
                         },
                         tooltip: {
                             callbacks: {

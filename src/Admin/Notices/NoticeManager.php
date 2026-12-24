@@ -38,6 +38,7 @@ class NoticeManager
     private const REVIEW_SNOOZE_DAYS  = 30;
     private const UPGRADE_INITIAL_DAYS = 10;
     private const UPGRADE_SNOOZE_DAYS  = 20;
+    private const UPGRADE_MIN_IMAGES   = 10;
 
     public function init(): void
     {
@@ -68,11 +69,12 @@ class NoticeManager
             }
         }
 
+        // One marketing notice per page view, never both.
+        $own_screen = $screen && isset($screen->id) && strpos($screen->id, 'ultimate-watermark') !== false;
         if ($this->isReviewEligible()) {
             $this->renderReviewNotice();
-        }
-
-        if ($this->isUpgradeEligible()) {
+        } elseif ($own_screen && $this->isUpgradeEligible()) {
+            // The upgrade nudge only appears on the plugin's own screens.
             $this->renderUpgradeNotice();
         }
     }
@@ -138,7 +140,7 @@ class NoticeManager
     private function renderUpgradeNotice(): void
     {
         $nonce = wp_create_nonce(self::NONCE_ACTION);
-        $upgrade_url = esc_url(self::UPGRADE_URL);
+        $upgrade_url = \MantraBrain\UltimateWatermark\Admin\Upsell::url('notice');
         ?>
         <div class="notice uw-onboarding-notice uw-onboarding-notice--upgrade"
              data-uw-notice="upgrade">
@@ -155,15 +157,22 @@ class NoticeManager
                 </div>
                 <div class="uw-onboarding-notice__body">
                     <h3 class="uw-onboarding-notice__title">
-                        <?php esc_html_e('Unlock more with Ultimate Watermark Pro', 'ultimate-watermark'); ?>
+                        <?php
+                        $uw_count = \MantraBrain\UltimateWatermark\Admin\Upsell::protectedImageCount();
+                        printf(
+                            /* translators: %s: number of images */
+                            esc_html(_n('%s image protected. Ready for the next step?', '%s images protected. Ready for the next step?', $uw_count, 'ultimate-watermark')),
+                            esc_html(number_format_i18n($uw_count))
+                        );
+                        ?>
                     </h3>
                     <p class="uw-onboarding-notice__copy">
-                        <?php esc_html_e('Add unlimited watermarks, dynamic placeholders (EXIF, dates, user data), WooCommerce per-product & per-category overrides, on-the-fly display watermarks, batch operations, and Google Fonts.', 'ultimate-watermark'); ?>
+                        <?php esc_html_e('Ultimate Watermark Pro adds unlimited watermarks, 11 more rule conditions, dynamic and EXIF text, Google Fonts, per-product watermarks, on-the-fly display watermarks, background batches and copyright metadata.', 'ultimate-watermark'); ?>
                     </p>
                     <ul class="uw-onboarding-notice__features">
-                        <li><span class="dashicons dashicons-yes"></span> <?php esc_html_e('Unlimited watermark templates', 'ultimate-watermark'); ?></li>
-                        <li><span class="dashicons dashicons-yes"></span> <?php esc_html_e('WooCommerce product & category support', 'ultimate-watermark'); ?></li>
-                        <li><span class="dashicons dashicons-yes"></span> <?php esc_html_e('Dynamic content & Google Fonts', 'ultimate-watermark'); ?></li>
+                        <li><span class="dashicons dashicons-yes"></span> <?php esc_html_e('A different watermark per size, product category or author', 'ultimate-watermark'); ?></li>
+                        <li><span class="dashicons dashicons-yes"></span> <?php esc_html_e('Watermarks shown to visitors while originals stay untouched', 'ultimate-watermark'); ?></li>
+                        <li><span class="dashicons dashicons-yes"></span> <?php esc_html_e('Copyright and "no AI training" written into every file', 'ultimate-watermark'); ?></li>
                     </ul>
                     <div class="uw-onboarding-notice__actions">
                         <a href="<?php echo esc_url($upgrade_url); ?>"
@@ -173,7 +182,7 @@ class NoticeManager
                            data-uw-notice-id="upgrade"
                            data-uw-notice-action="snooze"
                            data-nonce="<?php echo esc_attr($nonce); ?>">
-                            <?php esc_html_e('Upgrade to Pro', 'ultimate-watermark'); ?>
+                            <?php esc_html_e('See what Pro adds', 'ultimate-watermark'); ?>
                             <span class="dashicons dashicons-arrow-right-alt"></span>
                         </a>
                         <button type="button"
@@ -466,6 +475,10 @@ class NoticeManager
             return false;
         }
         if (time() < $this->getInstallTime() + (self::UPGRADE_INITIAL_DAYS * DAY_IN_SECONDS)) {
+            return false;
+        }
+        // Only after the plugin has proved its value on this site.
+        if (\MantraBrain\UltimateWatermark\Admin\Upsell::protectedImageCount() < self::UPGRADE_MIN_IMAGES) {
             return false;
         }
         $snoozed_until = (int) ($state['upgrade']['snoozed_until'] ?? 0);

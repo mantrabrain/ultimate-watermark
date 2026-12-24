@@ -89,8 +89,12 @@
 
 .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--uw-space-5);
+}
+
+@media (max-width: 1100px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
 }
 
 .dashboard-card {
@@ -389,4 +393,60 @@
 
 @media (max-width: 480px) {
     .stats-overview { grid-template-columns: 1fr; }
+}
+
+/* =========================================================================
+   Getting started (2.3.0)
+   ========================================================================= */
+
+.uw-getting-started {
+    background: var(--uw-surface);
+    border: 1px solid var(--uw-border);
+    border-left: 4px solid var(--uw-primary, #2563eb);
+    border-radius: var(--uw-radius-lg);
+    box-shadow: var(--uw-shadow-sm);
+    padding: var(--uw-space-5);
+    margin-bottom: var(--uw-space-5);
+}
+.uw-gs-head h2 { margin: 0 0 4px; font-size: 18px; line-height: 1.3; }
+.uw-gs-head p { margin: 0 0 var(--uw-space-4); color: var(--uw-text-subtle); }
+.uw-gs-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--uw-space-4);
+}
+.uw-gs-step {
+    display: flex;
+    gap: 12px;
+    padding: var(--uw-space-4);
+    border: 1px solid var(--uw-border);
+    border-radius: var(--uw-radius-md, 8px);
+    background: var(--uw-surface-subtle, #f8fafc);
+    margin: 0;
+}
+.uw-gs-step.is-current { border-color: var(--uw-primary, #2563eb); background: #fff; }
+.uw-gs-step.is-done { opacity: .75; }
+.uw-gs-num {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: #334155;
+}
+.uw-gs-step.is-current .uw-gs-num { background: var(--uw-primary, #2563eb); color: #fff; }
+.uw-gs-step.is-done .uw-gs-num { background: #16a34a; color: #fff; }
+.uw-gs-body h3 { margin: 2px 0 6px; font-size: 14px; }
+.uw-gs-body p { margin: 0 0 10px; font-size: 13px; color: var(--uw-text-subtle); line-height: 1.5; }
+.uw-gs-step.is-done h3 { text-decoration: line-through; text-decoration-color: #94a3b8; }
+
+@media (max-width: 960px) {
+    .uw-gs-steps { grid-template-columns: 1fr; }
 }

@@ -1103,7 +1103,7 @@ class AdminManager
         
         // Add Get Pro link only if Pro is not active
         if (!defined('ULTIMATE_WATERMARK_PRO_VERSION')) {
-            $pro_link = '<a href="' . esc_url('https://mantrabrain.com/plugins/ultimate-watermark#pricing') . '" target="_blank" rel="noopener noreferrer" class="uwm-plugins-row-pro-link">' . __('Get Pro', 'ultimate-watermark') . '</a>';
+            $pro_link = '<a href="' . esc_url(\MantraBrain\UltimateWatermark\Admin\Upsell::url('plugins-row')) . '" target="_blank" rel="noopener noreferrer" class="uwm-plugins-row-pro-link">' . __('Get Pro', 'ultimate-watermark') . '</a>';
             array_unshift($links, $pro_link);
         }
         

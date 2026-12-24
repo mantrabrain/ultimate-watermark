@@ -973,3 +973,32 @@
 .form-section.hidden {
     display: none !important;
 }
+
+/* Quick-start presets (2.3.0) */
+.uw-presets { margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.uw-presets-head h3 { margin: 0 0 2px; font-size: 15px; color: #0f172a; }
+.uw-presets-head .description { margin: 0 0 12px; }
+.uw-presets-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1280px) { .uw-presets-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.uw-preset {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; min-height: 86px;
+    border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; text-align: left; cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+}
+.uw-preset:hover { border-color: #93c5fd; }
+.uw-preset:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.uw-preset.is-active { border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb; background: #eff6ff; }
+.uw-preset .dashicons { color: #2563eb; margin-bottom: 4px; }
+.uw-preset strong { font-size: 13px; color: #0f172a; }
+.uw-preset span:last-child { font-size: 12px; color: #64748b; }
+.uw-presets-status { margin: 10px 0 0; min-height: 1em; color: #15803d; font-weight: 500; }
+.uw-presets-status:empty { display: none; }
+@media (max-width: 600px) { .uw-presets-list { grid-template-columns: 1fr 1fr; } }
+
+/* 2.3.0: unit shown inside the number input instead of on its own line */
+.uw-number-wrap { position: relative; display: block; max-width: 100%; }
+.uw-number-wrap.has-unit input[type="number"] { padding-right: 44px; width: 100%; }
+.uw-number-wrap.has-unit .unit {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    margin: 0; pointer-events: none;
+}

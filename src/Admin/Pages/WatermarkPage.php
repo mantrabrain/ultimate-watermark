@@ -31,10 +31,10 @@ class WatermarkPage
         </a>';
 
         Layout::render(
-            __('Watermark Management', 'ultimate-watermark'),
+            __('Watermarks', 'ultimate-watermark'),
             [$this, 'renderWatermarkContent'],
             [
-                'subtitle' => __('Create and manage your watermark templates', 'ultimate-watermark'),
+                'subtitle' => __('Create and manage the watermarks applied to your images', 'ultimate-watermark'),
                 'actions' => $actions
             ]
         );
@@ -45,15 +45,19 @@ class WatermarkPage
      */
     public function renderWatermarkContent(): void
     {
+        if (count($this->getWatermarks()) === 0) {
+            $this->renderEmptyState();
+            return;
+        }
         ?>
         <div class="ultimate-watermark-saas-watermarks">
             <!-- Watermarks Table -->
             <div class="watermarks-table-container">
                 <div class="table-header">
                     <div class="table-title">
-                        <h2><?php esc_html_e('Watermark Templates', 'ultimate-watermark'); ?></h2>
+                        <h2><?php esc_html_e('All Watermarks', 'ultimate-watermark'); ?></h2>
                         <?php $uw_count = count($this->getWatermarks()); ?>
-                        <span class="table-count"><?php /* translators: %d: number of watermark templates */ echo esc_html(sprintf(_n('%d template', '%d templates', $uw_count, 'ultimate-watermark'), $uw_count)); ?></span>
+                        <span class="table-count"><?php /* translators: %d: number of watermarks */ echo esc_html(sprintf(_n('%d watermark', '%d watermarks', $uw_count, 'ultimate-watermark'), $uw_count)); ?></span>
                     </div>
                     <div class="table-actions">
                         <div class="search-box">
@@ -144,20 +148,6 @@ class WatermarkPage
                 </div>
             </div>
 
-            <!-- Empty State -->
-            <div class="empty-state" id="empty-state" style="display: none;">
-                <div class="empty-state-content">
-                    <div class="empty-state-icon">
-                        <span class="dashicons dashicons-format-image"></span>
-                    </div>
-                    <h3><?php esc_html_e('No watermarks found', 'ultimate-watermark'); ?></h3>
-                    <p><?php esc_html_e('Create your first watermark template to get started protecting your images.', 'ultimate-watermark'); ?></p>
-                            <a href="<?php echo esc_url(admin_url('admin.php?page=ultimate-watermark-add-watermark')); ?>" class="btn btn-primary">
-                                <span class="dashicons dashicons-plus-alt"></span>
-                                <?php esc_html_e('Create Your First Watermark', 'ultimate-watermark'); ?>
-                            </a>
-                </div>
-            </div>
         </div>
 
         <!-- Confirmation Modal -->
@@ -178,6 +168,30 @@ class WatermarkPage
             __('Cancel', 'ultimate-watermark'),
             'btn-danger'
         ); ?>
+        <?php
+    }
+
+    /**
+     * First-run empty state: no table chrome, one clear next step.
+     */
+    private function renderEmptyState(): void
+    {
+        ?>
+        <div class="ultimate-watermark-saas-watermarks">
+            <div class="empty-state" id="empty-state">
+                <div class="empty-state-content">
+                    <div class="empty-state-icon">
+                        <span class="dashicons dashicons-shield"></span>
+                    </div>
+                    <h3><?php esc_html_e('Create your first watermark', 'ultimate-watermark'); ?></h3>
+                    <p><?php esc_html_e('A watermark is the text or logo stamped on your images. Start from a ready-made preset (copyright notice, logo corner, stock-photo pattern) and adjust it, or build one from scratch.', 'ultimate-watermark'); ?></p>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=ultimate-watermark-add-watermark')); ?>" class="btn btn-primary">
+                        <span class="dashicons dashicons-plus-alt"></span>
+                        <?php esc_html_e('Create watermark', 'ultimate-watermark'); ?>
+                    </a>
+                </div>
+            </div>
+        </div>
         <?php
     }
 

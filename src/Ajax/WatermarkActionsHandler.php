@@ -73,7 +73,7 @@ class WatermarkActionsHandler
             wp_send_json_error([
                 'message' => __('Upgrade to Pro to duplicate watermarks', 'ultimate-watermark'),
                 'upgrade_required' => true,
-                'upgrade_url' => 'https://store.mantrabrain.com/checkout/?edd_action=add_to_cart&download_id=36499&edd_options[price_id]=1'
+                'upgrade_url' => \MantraBrain\UltimateWatermark\Admin\Upsell::url('limit-modal')
             ]);
             return;
         }

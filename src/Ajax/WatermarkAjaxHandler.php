@@ -638,7 +638,7 @@ class WatermarkAjaxHandler
                 'message' => __('Watermark limit reached', 'ultimate-watermark'),
                 'upgrade_required' => true,
                 'upgrade_message' => __('You have reached the watermark limit for the free version. Upgrade to Pro to create unlimited watermarks with advanced features.', 'ultimate-watermark'),
-                'upgrade_url' => 'https://mantrabrain.com/plugins/ultimate-watermark#pricing',
+                'upgrade_url' => \MantraBrain\UltimateWatermark\Admin\Upsell::url('limit-save'),
                 'current_count' => $watermark_count,
                 'limit' => 1
             ], 403);

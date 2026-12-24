@@ -52,7 +52,7 @@
     left: -80px;
 }
 
-.ulwm-pro-hero h1 {
+.ulwm-pro-hero .ulwm-pro-hero-title {
     position: relative;
     color: #ffffff;
     font-size: 32px;
@@ -62,7 +62,7 @@
     margin: 0 0 var(--uw-space-3) 0;
 }
 
-.ulwm-pro-hero h1::before {
+.ulwm-pro-hero .ulwm-pro-hero-title::before {
     content: '\f160'; /* dashicons-star-filled */
     font-family: 'dashicons';
     display: inline-block;
@@ -85,7 +85,7 @@
 
 @media (max-width: 600px) {
     .ulwm-pro-hero { padding: var(--uw-space-8) var(--uw-space-4); }
-    .ulwm-pro-hero h1 { font-size: 24px; }
+    .ulwm-pro-hero .ulwm-pro-hero-title { font-size: 24px; }
     .ulwm-pro-subtitle { font-size: 14px; }
 }
 
@@ -391,3 +391,35 @@
         padding: 12px 10px;
     }
 }
+
+/* =========================================================================
+   2.3.0 additions: eyebrow, hero actions, feature points, plans, FAQ
+   ========================================================================= */
+.ulwm-pro-eyebrow { position: relative; display: inline-block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.ulwm-pro-hero-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.ulwm-pro-hero-actions .button.button-hero { height: 44px; line-height: 42px; padding: 0 22px; border-radius: 8px; font-weight: 600; }
+.ulwm-pro-hero-actions .button:not(.button-primary) { background: rgba(120,53,15,.35); border-color: rgba(255,255,255,.85); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
+.ulwm-pro-hero-actions .button:not(.button-primary):hover,
+.ulwm-pro-hero-actions .button:not(.button-primary):focus { background: rgba(120,53,15,.5); border-color: #fff; color: #fff; }
+.ulwm-pro-hero-actions .button-primary.uw-pro-cta { background: #fff !important; color: #b45309 !important; border-color: #fff !important; }
+.ulwm-pro-feature-card ul { margin: 10px 0 0; padding: 0; list-style: none; text-align: left; }
+.ulwm-pro-feature-card li { position: relative; margin: 0 0 5px; padding-left: 18px; font-size: 12.5px; color: var(--uw-text-subtle, #475569); }
+.ulwm-pro-feature-card li::before { content: '\f147'; font-family: dashicons; position: absolute; left: -2px; top: 0; color: #16a34a; }
+.ulwm-pro-plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 12px 0 8px; }
+.ulwm-pro-plan { width: 240px; max-width: 100%; padding: 20px; border: 1px solid var(--uw-border, #e2e8f0); border-radius: 12px; background: #fff; }
+.ulwm-pro-plan--best { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }
+.ulwm-pro-plan h3 { margin: 0; font-size: 15px; }
+.ulwm-pro-cta .ulwm-pro-plan-price { margin: 6px 0 0; font-size: 32px; font-weight: 800; color: var(--uw-text, #0f172a); }
+.ulwm-pro-cta .ulwm-pro-plan-period { margin: 0 0 14px; font-size: 13px; }
+.ulwm-pro-cta .ulwm-pro-guarantee { margin: 8px 0 0; font-size: 13px; }
+.ulwm-pro-faq { margin-top: 24px; padding: 20px 24px; border: 1px solid var(--uw-border, #e2e8f0); border-radius: 12px; background: #fff; }
+.ulwm-pro-faq h2 { margin: 0 0 8px; font-size: 18px; }
+.ulwm-pro-faq details { padding: 10px 0; border-top: 1px solid #f1f5f9; }
+.ulwm-pro-faq summary { cursor: pointer; font-weight: 600; color: var(--uw-text, #0f172a); }
+.ulwm-pro-faq details p { margin: 8px 0 0; color: var(--uw-text-subtle, #475569); }
+
+.ulwm-pro-plan-includes { text-align: center; margin: 10px 0 0; color: var(--uw-text-subtle, #475569); }
+.ulwm-pro-plan-includes .dashicons { color: #d97706; vertical-align: text-bottom; }
+.ulwm-pro-features-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1280px) { .ulwm-pro-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ulwm-pro-features-grid { grid-template-columns: 1fr; } }

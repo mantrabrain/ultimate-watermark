@@ -119,6 +119,24 @@ class WatermarkService
                     continue;
                 }
 
+                /**
+                 * Fires after a watermarked image has been written to its
+                 * temporary file, before it replaces the target. Add-ons can
+                 * post-process the file (e.g. embed copyright metadata); the
+                 * swap stays atomic.
+                 *
+                 * @since 2.3.0
+                 * @param string $tempPath        Temporary file (same extension as the target).
+                 * @param string $outputImagePath Final path.
+                 * @param int    $attachmentId    Attachment ID (0 when unknown).
+                 * @param array  $resolvedData    Watermark settings used.
+                 */
+                do_action('ultimate_watermark_image_written', $tempPath, $outputImagePath, (int) $attachmentId, $resolvedData);
+                clearstatcache(true, $tempPath);
+                if (!is_file($tempPath) || filesize($tempPath) === 0) {
+                    return false;
+                }
+
                 if (!self::moveIntoPlace($tempPath, $outputImagePath)) {
                     return false;
                 }

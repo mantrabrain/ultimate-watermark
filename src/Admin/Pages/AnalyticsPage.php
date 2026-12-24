@@ -64,13 +64,7 @@ class AnalyticsPage
                         <div class="metric-number" id="total-images"><?php echo esc_html($this->getTotalImages()); ?></div>
                         <div class="metric-label"><?php esc_html_e('Total Images', 'ultimate-watermark'); ?></div>
                         <div class="metric-change" id="images-change">
-                            <?php 
-                            $images_change = $this->getImagesChangePercentage();
-                            $change_class = $images_change >= 0 ? 'positive' : 'negative';
-                            $change_icon = $images_change >= 0 ? 'dashicons-arrow-up-alt' : 'dashicons-arrow-down-alt';
-                            ?>
-                            <span class="change-icon dashicons <?php echo esc_attr($change_icon); ?>"></span>
-                            <span class="change-value <?php echo esc_attr($change_class); ?>"><?php echo esc_html($images_change >= 0 ? '+' : '') . esc_html($images_change); ?>%</span>
+                            <?php $this->renderChange($this->getImagesChangePercentage()); ?>
                         </div>
                     </div>
                 </div>
@@ -83,13 +77,7 @@ class AnalyticsPage
                         <div class="metric-number" id="protected-images"><?php echo esc_html($this->getWatermarkedImages()); ?></div>
                         <div class="metric-label"><?php esc_html_e('Protected Images', 'ultimate-watermark'); ?></div>
                         <div class="metric-change" id="protected-change">
-                            <?php 
-                            $protected_change = $this->getProtectedImagesChangePercentage();
-                            $change_class = $protected_change >= 0 ? 'positive' : 'negative';
-                            $change_icon = $protected_change >= 0 ? 'dashicons-arrow-up-alt' : 'dashicons-arrow-down-alt';
-                            ?>
-                            <span class="change-icon dashicons <?php echo esc_attr($change_icon); ?>"></span>
-                            <span class="change-value <?php echo esc_attr($change_class); ?>"><?php echo esc_html($protected_change >= 0 ? '+' : '') . esc_html($protected_change); ?>%</span>
+                            <?php $this->renderChange($this->getProtectedImagesChangePercentage()); ?>
                         </div>
                     </div>
                 </div>
@@ -102,13 +90,7 @@ class AnalyticsPage
                         <div class="metric-number" id="protection-rate"><?php echo esc_html($this->getProtectionRate()); ?>%</div>
                         <div class="metric-label"><?php esc_html_e('Protection Rate', 'ultimate-watermark'); ?></div>
                         <div class="metric-change" id="rate-change">
-                            <?php 
-                            $rate_change = $this->getProtectionRateChangePercentage();
-                            $change_class = $rate_change >= 0 ? 'positive' : 'negative';
-                            $change_icon = $rate_change >= 0 ? 'dashicons-arrow-up-alt' : 'dashicons-arrow-down-alt';
-                            ?>
-                            <span class="change-icon dashicons <?php echo esc_attr($change_icon); ?>"></span>
-                            <span class="change-value <?php echo esc_attr($change_class); ?>"><?php echo esc_html($rate_change >= 0 ? '+' : '') . esc_html($rate_change); ?>%</span>
+                            <?php $this->renderChange($this->getProtectionRateChangePercentage()); ?>
                         </div>
                     </div>
                 </div>
@@ -119,11 +101,8 @@ class AnalyticsPage
                     </div>
                     <div class="metric-content">
                         <div class="metric-number" id="watermark-templates"><?php echo esc_html($this->getWatermarkTemplates()); ?></div>
-                        <div class="metric-label"><?php esc_html_e('Active Templates', 'ultimate-watermark'); ?></div>
-                        <div class="metric-change" id="templates-change">
-                            <span class="change-icon dashicons dashicons-minus"></span>
-                            <span class="change-value">0%</span>
-                        </div>
+                        <div class="metric-label"><?php esc_html_e('Active Watermarks', 'ultimate-watermark'); ?></div>
+
                     </div>
                 </div>
             </div>
@@ -147,7 +126,7 @@ class AnalyticsPage
                 <!-- Image Protection Trends -->
                 <div class="chart-container">
                     <div class="chart-header">
-                        <h3><?php esc_html_e('Image Protection Trends', 'ultimate-watermark'); ?></h3>
+                        <h3><?php esc_html_e('Protected vs Unprotected', 'ultimate-watermark'); ?></h3>
                         <div class="chart-legend">
                             <div class="legend-item">
                                 <span class="legend-color" style="background: #3b82f6;"></span>
@@ -167,7 +146,7 @@ class AnalyticsPage
                 <!-- Watermark Template Performance -->
                 <div class="chart-container">
                     <div class="chart-header">
-                        <h3><?php esc_html_e('Watermark Template Performance', 'ultimate-watermark'); ?></h3>
+                        <h3><?php esc_html_e('Watermark Performance', 'ultimate-watermark'); ?></h3>
                     </div>
                     <div class="chart-content">
                         <canvas id="templates-chart" width="400" height="200"></canvas>
@@ -644,15 +623,33 @@ class AnalyticsPage
     }
 
     /**
+     * Render a week-over-week change badge. Null means there is no previous
+     * period to compare with, so we say so instead of showing "+100%".
+     */
+    private function renderChange(?int $change): void
+    {
+        if ($change === null) {
+            echo '<span class="change-icon dashicons dashicons-minus"></span>';
+            echo '<span class="change-value neutral">' . esc_html__('No data last week', 'ultimate-watermark') . '</span>';
+            return;
+        }
+        $class = $change > 0 ? 'positive' : ($change < 0 ? 'negative' : 'neutral');
+        $icon = $change > 0 ? 'dashicons-arrow-up-alt' : ($change < 0 ? 'dashicons-arrow-down-alt' : 'dashicons-minus');
+        echo '<span class="change-icon dashicons ' . esc_attr($icon) . '"></span>';
+        /* translators: %s: signed percentage change, e.g. +12% */
+        echo '<span class="change-value ' . esc_attr($class) . '">' . esc_html(sprintf(__('%s vs last week', 'ultimate-watermark'), ($change > 0 ? '+' : '') . $change . '%')) . '</span>';
+    }
+
+    /**
      * Get images change percentage (last 7 days vs previous 7 days)
      */
-    private function getImagesChangePercentage(): int
+    private function getImagesChangePercentage(): ?int
     {
         $current_period = $this->getImagesCountForPeriod(7);
         $previous_period = $this->getImagesCountForPeriod(14, 7);
         
         if ($previous_period === 0) {
-            return $current_period > 0 ? 100 : 0;
+            return null;
         }
         
         return round((($current_period - $previous_period) / $previous_period) * 100);
@@ -661,13 +658,13 @@ class AnalyticsPage
     /**
      * Get protected images change percentage (last 7 days vs previous 7 days)
      */
-    private function getProtectedImagesChangePercentage(): int
+    private function getProtectedImagesChangePercentage(): ?int
     {
         $current_period = $this->getWatermarkedImagesCountForPeriod(7);
         $previous_period = $this->getWatermarkedImagesCountForPeriod(14, 7);
         
         if ($previous_period === 0) {
-            return $current_period > 0 ? 100 : 0;
+            return null;
         }
         
         return round((($current_period - $previous_period) / $previous_period) * 100);
@@ -676,7 +673,7 @@ class AnalyticsPage
     /**
      * Get protection rate change percentage (last 7 days vs previous 7 days)
      */
-    private function getProtectionRateChangePercentage(): int
+    private function getProtectionRateChangePercentage(): ?int
     {
         $current_images = $this->getImagesCountForPeriod(7);
         $current_watermarked = $this->getWatermarkedImagesCountForPeriod(7);
@@ -687,7 +684,7 @@ class AnalyticsPage
         $previous_rate = $previous_images > 0 ? ($previous_watermarked / $previous_images) * 100 : 0;
         
         if ($previous_rate === 0) {
-            return $current_rate > 0 ? 100 : 0;
+            return null;
         }
         
         return round($current_rate - $previous_rate);

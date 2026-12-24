@@ -305,6 +305,7 @@ class SettingsPage
                                     </div>
                                 </div>
                             <?php endforeach; ?>
+                            <?php $this->renderProPreviews(); ?>
                         </div>
                     </form>
                 </div>
@@ -331,6 +332,37 @@ class SettingsPage
                 <?php $this->renderConditionalJavaScript($settings_config); ?>
             });
             </script>
+        <?php
+    }
+
+    /**
+     * Free only: the protection settings Pro adds, as previews.
+     */
+    private function renderProPreviews(): void
+    {
+        if (\MantraBrain\UltimateWatermark\Admin\Upsell::isPro()) {
+            return;
+        }
+        $features = \MantraBrain\UltimateWatermark\Admin\Upsell::features();
+        $keys = ['metadata', 'otf'];
+        if (class_exists('WooCommerce')) {
+            $keys[] = 'woocommerce';
+        }
+        ?>
+        <div class="settings-section uw-settings-pro">
+            <h3><?php esc_html_e('More protection with Pro', 'ultimate-watermark'); ?> <?php echo \MantraBrain\UltimateWatermark\Admin\Upsell::badge('metadata'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in badge(). ?></h3>
+            <div class="uw-settings-pro-grid">
+                <?php foreach ($keys as $key) : ?>
+                    <?php if (empty($features[$key])) { continue; } ?>
+                    <div class="uw-pro-preview">
+                        <h4><span class="dashicons <?php echo esc_attr($features[$key]['icon']); ?>" aria-hidden="true"></span><?php echo esc_html($features[$key]['title']); ?></h4>
+                        <p><?php echo esc_html($features[$key]['summary']); ?></p>
+                        <button type="button" class="uw-pro-preview-link" data-uw-upsell="<?php echo esc_attr($key); ?>" data-uw-placement="settings-<?php echo esc_attr($key); ?>"><?php esc_html_e('Learn more', 'ultimate-watermark'); ?> &rarr;</button>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <style>.uw-settings-pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.uw-settings-pro-grid .uw-pro-preview{margin:0}</style>
         <?php
     }
 

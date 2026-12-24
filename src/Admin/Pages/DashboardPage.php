@@ -44,6 +44,7 @@ class DashboardPage
     {
         ?>
         <div class="ultimate-watermark-saas-dashboard">
+            <?php $this->renderGettingStarted(); ?>
             <!-- Stats Overview -->
             <div class="stats-overview">
                 <div class="stat-card">
@@ -72,7 +73,7 @@ class DashboardPage
                     </div>
                     <div class="stat-content">
                         <div class="stat-number"><?php echo esc_html($this->getWatermarkTemplates()); ?></div>
-                        <div class="stat-label"><?php esc_html_e('Watermark Templates', 'ultimate-watermark'); ?></div>
+                        <div class="stat-label"><?php esc_html_e('Watermarks', 'ultimate-watermark'); ?></div>
                     </div>
                 </div>
                 
@@ -115,7 +116,7 @@ class DashboardPage
                                         </div>
                                         <div class="action-content">
                                             <h4><?php esc_html_e('Create Watermark', 'ultimate-watermark'); ?></h4>
-                                            <p><?php esc_html_e('Add a new watermark template', 'ultimate-watermark'); ?></p>
+                                            <p><?php esc_html_e('Start from a preset or from scratch', 'ultimate-watermark'); ?></p>
                                         </div>
                                     </a>
                             
@@ -155,7 +156,7 @@ class DashboardPage
                 <!-- Watermark Templates -->
                 <div class="dashboard-card">
                     <div class="card-header">
-                        <h3><?php esc_html_e('Watermark Templates', 'ultimate-watermark'); ?></h3>
+                        <h3><?php esc_html_e('Your Watermarks', 'ultimate-watermark'); ?></h3>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=ultimate-watermark-watermarks')); ?>" class="card-action"><?php esc_html_e('Manage', 'ultimate-watermark'); ?></a>
                     </div>
                     <div class="card-content">
@@ -177,6 +178,76 @@ class DashboardPage
                     </div>
                 </div>
             </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * First-run checklist, shown until the site has at least one watermark
+     * and one protected image.
+     */
+    private function renderGettingStarted(): void
+    {
+        $has_watermark = $this->getWatermarkTemplates() > 0;
+        $has_images = $this->getTotalImages() > 0;
+        $has_protected = $this->getWatermarkedImages() > 0;
+
+        if ($has_watermark && $has_protected) {
+            return;
+        }
+
+        $steps = [
+            [
+                'done' => $has_watermark,
+                'title' => __('Create your first watermark', 'ultimate-watermark'),
+                'text' => __('Pick a preset such as "Copyright notice" or "Logo corner" and save it. It takes under a minute.', 'ultimate-watermark'),
+                'url' => admin_url('admin.php?page=ultimate-watermark-add-watermark'),
+                'cta' => __('Create watermark', 'ultimate-watermark'),
+            ],
+            [
+                'done' => $has_protected,
+                'title' => __('Upload or watermark images', 'ultimate-watermark'),
+                'text' => $has_images
+                    ? __('Images are watermarked when you use them in a post or product. For images you already have, select them in the Media Library and choose "Apply Watermark".', 'ultimate-watermark')
+                    : __('Switch on the watermark toggle on the upload screen, or simply use the image in a post or product: it is watermarked automatically.', 'ultimate-watermark'),
+                'url' => $has_images ? admin_url('upload.php?mode=list') : admin_url('media-new.php'),
+                'cta' => $has_images ? __('Open Media Library', 'ultimate-watermark') : __('Upload images', 'ultimate-watermark'),
+            ],
+            [
+                'done' => false,
+                'title' => __('Fine-tune protection', 'ultimate-watermark'),
+                'text' => __('Turn on right-click protection, choose which image sizes get watermarked and keep backups of originals.', 'ultimate-watermark'),
+                'url' => admin_url('admin.php?page=ultimate-watermark-settings'),
+                'cta' => __('Open settings', 'ultimate-watermark'),
+            ],
+        ];
+        $current = 0;
+        foreach ($steps as $i => $step) {
+            if (!$step['done']) {
+                $current = $i;
+                break;
+            }
+        }
+        ?>
+        <div class="uw-getting-started" role="region" aria-label="<?php esc_attr_e('Getting started', 'ultimate-watermark'); ?>">
+            <div class="uw-gs-head">
+                <h2><?php esc_html_e('Get started in 3 steps', 'ultimate-watermark'); ?></h2>
+                <p><?php esc_html_e('Protect your images in a couple of minutes.', 'ultimate-watermark'); ?></p>
+            </div>
+            <ol class="uw-gs-steps">
+                <?php foreach ($steps as $i => $step) : ?>
+                    <li class="uw-gs-step<?php echo $step['done'] ? ' is-done' : ''; ?><?php echo $i === $current ? ' is-current' : ''; ?>">
+                        <span class="uw-gs-num" aria-hidden="true"><?php echo $step['done'] ? '<span class="dashicons dashicons-yes"></span>' : esc_html((string) ($i + 1)); ?></span>
+                        <div class="uw-gs-body">
+                            <h3><?php echo esc_html($step['title']); ?><?php if ($step['done']) : ?> <span class="screen-reader-text"><?php esc_html_e('(done)', 'ultimate-watermark'); ?></span><?php endif; ?></h3>
+                            <p><?php echo esc_html($step['text']); ?></p>
+                            <?php if (!$step['done']) : ?>
+                                <a class="btn <?php echo $i === $current ? 'btn-primary' : 'btn-secondary'; ?>" href="<?php echo esc_url($step['url']); ?>"><?php echo esc_html($step['cta']); ?></a>
+                            <?php endif; ?>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
         </div>
         <?php
     }
@@ -276,7 +347,7 @@ class DashboardPage
                 </div>
                 <div class="activity-content">
                     <div class="activity-title">' . esc_html__('No recent activity', 'ultimate-watermark') . '</div>
-                    <div class="activity-time">' . esc_html__('Start by creating a watermark', 'ultimate-watermark') . '</div>
+                    <div class="activity-time">' . esc_html__('Watermarks you create and images you protect show up here', 'ultimate-watermark') . '</div>
                 </div>
             </div>';
             return;
@@ -374,13 +445,13 @@ class DashboardPage
         ]);
         
         if (empty($watermarks)) {
-            echo '<div class="template-item">
-                <div class="template-preview">
+            echo '<div class="activity-item">
+                <div class="activity-icon">
                     <span class="dashicons dashicons-info"></span>
                 </div>
-                <div class="template-info">
-                    <div class="template-name">' . esc_html__('No watermarks created', 'ultimate-watermark') . '</div>
-                    <div class="template-usage">' . esc_html__('Create your first watermark', 'ultimate-watermark') . '</div>
+                <div class="activity-content">
+                    <div class="activity-title">' . esc_html__('No watermarks yet', 'ultimate-watermark') . '</div>
+                    <div class="activity-time"><a href="' . esc_url(admin_url('admin.php?page=ultimate-watermark-add-watermark')) . '">' . esc_html__('Create your first watermark', 'ultimate-watermark') . '</a></div>
                 </div>
             </div>';
             return;

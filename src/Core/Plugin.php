@@ -197,6 +197,10 @@ class Plugin implements PluginInterface
         $notices = new \MantraBrain\UltimateWatermark\Admin\Notices\NoticeManager();
         $notices->init();
         $this->components['notice_manager'] = $notices;
+
+        $media_column = new \MantraBrain\UltimateWatermark\Admin\MediaColumn();
+        $media_column->init();
+        $this->components['media_column'] = $media_column;
     }
 
     /**

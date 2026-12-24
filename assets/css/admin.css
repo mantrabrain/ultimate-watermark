@@ -506,6 +506,21 @@ button.button-primary:active,
     transform: rotate(45deg);
 }
 
+/* WordPress core (forms.css) draws its own checkmark/dot in ::before. Our
+   custom control draws one in ::after, so suppress core's to avoid a double
+   tick on checked boxes and a doubled dot on radios. */
+.ultimate-watermark-layout input[type="checkbox"]:not(.uw-checkbox-native):not(.uw-no-style)::before,
+.ultimate-watermark-layout input[type="checkbox"]:not(.uw-checkbox-native):not(.uw-no-style):checked::before,
+.uw-checkbox:not(.uw-checkbox-native)::before,
+.uw-checkbox:not(.uw-checkbox-native):checked::before,
+.ultimate-watermark-layout input[type="radio"]:not(.uw-no-style)::before,
+.ultimate-watermark-layout input[type="radio"]:not(.uw-no-style):checked::before,
+.uw-radio:not(.uw-no-style)::before,
+.uw-radio:not(.uw-no-style):checked::before {
+    content: none !important;
+    display: none !important;
+}
+
 .ultimate-watermark-layout input[type="checkbox"]:not(.uw-checkbox-native):not(.uw-no-style):indeterminate,
 .uw-checkbox:not(.uw-checkbox-native):indeterminate {
     background: var(--uw-primary);

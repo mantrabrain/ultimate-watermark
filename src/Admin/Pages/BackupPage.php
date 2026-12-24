@@ -23,15 +23,18 @@ class BackupPage
      */
     public function render(): void
     {
-        $actions = '<a href="' . esc_url(admin_url('admin.php?page=ultimate-watermark')) . '" class="btn btn-secondary">
-            <span class="dashicons dashicons-arrow-left-alt"></span>
-            ' . esc_html__('Back to Dashboard', 'ultimate-watermark') . '
+        $actions = '<a href="' . esc_url(admin_url('upload.php')) . '" class="btn btn-secondary">
+            <span class="dashicons dashicons-admin-media"></span>
+            ' . esc_html__('Media Library', 'ultimate-watermark') . '
         </a>';
 
         Layout::render(
-            __('Backup Management', 'ultimate-watermark'),
+            __('Backups', 'ultimate-watermark'),
             [$this, 'renderBackupContent'],
-            ['actions' => $actions]
+            [
+                'subtitle' => __('Originals saved before watermarking. Restore any image to its clean version.', 'ultimate-watermark'),
+                'actions' => $actions,
+            ]
         );
     }
 
@@ -44,22 +47,6 @@ class BackupPage
         
         
         echo '<div class="uw-backup-page">';
-        
-        // Header Section
-        echo '<div class="uw-backup-header">';
-        echo '<div class="uw-header-content">';
-        echo '<div class="uw-header-info">';
-        echo '<h2 class="uw-page-title">' . esc_html__('Backup Management', 'ultimate-watermark') . '</h2>';
-        echo '<p class="uw-page-description">' . esc_html__('Manage your image backups created during watermarking', 'ultimate-watermark') . '</p>';
-        echo '</div>';
-        echo '<div class="uw-header-actions">';
-        echo '<a href="' . esc_url(admin_url('upload.php')) . '" class="uw-btn uw-btn-secondary">';
-        echo '<span class="dashicons dashicons-upload"></span>';
-        echo esc_html__('Media Library', 'ultimate-watermark');
-        echo '</a>';
-        echo '</div>';
-        echo '</div>';
-        echo '</div>';
         
         // Stats Cards
         echo '<div class="uw-stats-grid">';

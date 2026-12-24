@@ -79,6 +79,15 @@ window.wp.i18n = window.wp.i18n || {
                     this.showConditionalFields();
                 }
             }.bind(this));
+            // Fallback: keep the number next to any slider in sync, so a new
+            // slider can never show a stale value. The handlers below run
+            // after this one and add their unit (%, °).
+            $(document).on('input', '.range-input input[type="range"]', function(e) {
+                $(e.target).siblings('.range-value').text($(e.target).val());
+            });
+            $(document).on('input', '#watermark_tile_spacing', function(e) {
+                $(e.target).siblings('.range-value').text(($(e.target).val() || 0) + '%');
+            });
             $(document).on('input', '#watermark_opacity', function(e) {
                 if ($(e.target).length > 0) {
                     this.updateOpacityValue.call(this, e);

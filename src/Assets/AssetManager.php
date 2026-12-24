@@ -257,6 +257,7 @@ class AssetManager
             $this->enqueueCommonAdminAssets();
             $this->enqueuePageSpecificAssets($hook_suffix);
             $this->localizeAdminScript();
+            \MantraBrain\UltimateWatermark\Admin\Upsell::enqueue();
 
             /**
              * Fires after the plugin has finished enqueuing its admin assets.

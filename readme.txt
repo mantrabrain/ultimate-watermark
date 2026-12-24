@@ -4,7 +4,7 @@ Donate link: https://mantrabrain.com/plugins/ultimate-watermark
 Tags: watermark, image watermark, image protection, woocommerce, photography
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Requires PHP: 7.4
@@ -35,10 +35,11 @@ It is built for photographers, bloggers, WooCommerce stores and multi-vendor mar
 * **Repeat pattern:** tile the watermark across the whole image with adjustable spacing. Covers landscape, portrait and square photos completely, including rotated text, for a classic stock-photo look.
 * Output quality per watermark (JPEG quality, baseline or progressive).
 * Live preview with a real photo while you edit, showing which image library (Imagick or GD) is in use.
+* **Quick-start presets:** copyright line, stock-photo pattern, preview stamp, logo in the corner and logo pattern. One click fills in the form; adjust anything before saving.
 
 **Four ways to apply**
 
-* **Automatic:** new uploads are watermarked as they arrive. A toggle in the upload screen and media modals lets you switch it off for a single upload, and choose which watermark(s) to use.
+* **Automatic:** images are watermarked as soon as they are used as a featured, gallery or product image, following each watermark's rules. A toggle on the upload screen and in the media modals watermarks images while you upload them, with the watermark(s) you pick.
 * **Bulk:** select any number of images in the Media Library, in list view (Bulk actions) or grid view (Bulk select), and apply or remove a watermark.
 * **Manual:** apply or remove a watermark from a single image: from the attachment details popup or the edit-media screen.
 * **Frontend uploads:** images uploaded from the front end of your site, such as a Dokan vendor dashboard or a front-end form, are watermarked too.
@@ -67,7 +68,8 @@ Limit a watermark to the images it belongs on, by **image size** (thumbnail, med
 
 **Dashboard and analytics**
 
-* Dashboard with total and protected images, protection rate, active watermarks and recent activity.
+* Dashboard with a 3-step getting-started guide, total and protected images, protection rate, active watermarks and recent activity.
+* **Media Library status column:** see at a glance which images are watermarked, with which watermark, and whether the original is backed up.
 * Analytics with watermark usage over time and protection trends.
 
 **Built for real sites**
@@ -92,6 +94,7 @@ Limit a watermark to the images it belongs on, by **image size** (thumbnail, med
 * **WooCommerce per-product and per-category watermarks:** choose a watermark on a single product or a product category, with a Product → Category → Global cascade, plus a "Watermark All Products" bulk action.
 * **On-the-fly display watermarks:** visitors see watermarked copies of your images in post content, thumbnails and WooCommerce galleries while the files on disk stay untouched. Selected roles see the originals; generated copies are cached.
 * **Batch processing:** apply, replace or remove watermarks on thousands of images in tracked batches, filtered by upload date, file size, image width and the post type they are attached to, with progress, cancel and resume. Batches continue in the background via WP-Cron.
+* **Copyright metadata and AI-training opt-out (new in Pro 1.3.0):** writes your creator, copyright notice, credit line and rights URL into the IPTC and XMP metadata of every watermarked JPEG, marks images "Data Mining: prohibited for AI/ML training", sends the TDM reservation header and adds robots.txt rules for AI crawlers such as GPTBot, CCBot, Google-Extended and ClaudeBot.
 * **Automatic updates and priority support** with your license.
 
 = Use cases =
@@ -202,6 +205,18 @@ Watermarked images stay watermarked. To get the originals back, restore them fro
 7. Upload screen: switch automatic watermarking on or off and choose the watermarks for this upload.
 
 == Changelog ==
+
+= 2.3.0 - 2026/12/24 =
+* **New** - Quick-start presets on the Add Watermark screen: Copyright line, Stock-photo pattern, Preview stamp, Logo in the corner and Logo pattern.
+* **New** - "Watermark" status column in the Media Library list: watermarked or not, which watermark, and whether the original is backed up.
+* **New** - Getting-started guide on the dashboard until your first watermark and first protected image.
+* **New** - Redesigned Get Pro page with a Free vs Pro comparison, plans and FAQ. Pro features are previewed where they would be used (placeholders, fonts, rule conditions, settings) and explained in a dismissible dialog. Nothing in the free plugin is locked or time-limited.
+* **New** - Developer action `ultimate_watermark_image_written` fires after a watermarked image is written and before it replaces the original, so add-ons can post-process the file (used by Pro 1.3.0 for copyright metadata).
+* **Fix** - "Spacing between tiles (%)" slider: the number next to the slider stayed at 50 while dragging. It now shows the current value.
+* **Fix** - Checked checkboxes showed two check marks on WordPress 7.x (core's and the plugin's).
+* **Improved** - Dashboard, Watermarks, Analytics, Backups and Get Pro screens: consistent headers and wording ("Watermarks" instead of "Templates"), proper empty states with a clear next step, a 2-column layout without orphan cards, charts that say when there is no data yet, week-over-week changes that no longer show "+100%" when there was no data last week, and a sticky header that no longer leaves a gap on phones.
+* **Improved** - Number fields show their unit (px) inside the field.
+* **Improved** - The upgrade notice is shown only on the plugin's own screens, only after 10 protected images, at most one plugin notice per page, and can be dismissed for good.
 
 = 2.2.1 - 2026/11/26 =
 * **Compatibility** - Tested with WordPress 7.2. Every WordPress function and hook the plugin uses was checked against 7.2: none are deprecated or removed (7.2 drops script/style concatenation and sitemap stylesheets, which the plugin does not use). Watermarking on upload, the repeat pattern, Media Library grid bulk actions, backups and restore, and WooCommerce product images were re-tested on WordPress 7.2 with PHP 7.4 (GD) and PHP 8.4 (Imagick), WooCommerce 11.3 and Dokan Lite 5.3.
@@ -341,6 +356,9 @@ Watermarked images stay watermarked. To get the originals back, restore them fro
 * Pro version adds unlimited templates, dynamic placeholders, on-the-fly display, batch operations, WooCommerce per-product / per-category overrides.
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+Adds quick-start presets, a Media Library watermark status column, a getting-started guide and many interface fixes, including the tile-spacing slider label. Safe to update. Required for the copyright metadata feature in Pro 1.3.0.
 
 = 2.2.1 =
 Compatibility release for WordPress 7.2, plus a fix for admin uploads being treated as front-end uploads. Safe to update.

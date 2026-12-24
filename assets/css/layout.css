@@ -53,6 +53,13 @@
     }
 }
 
+/* Below 600px the WP admin bar scrolls away with the page, so stick to the top. */
+@media screen and (max-width: 600px) {
+    .ultimate-watermark-header {
+        top: 0;
+    }
+}
+
 /* Single-row header bar — brand mark, page title, nav, actions */
 .header-bar {
     width: 100%;

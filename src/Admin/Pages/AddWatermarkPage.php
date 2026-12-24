@@ -100,6 +100,8 @@ class AddWatermarkPage
                         <input type="hidden" name="action" value="ultimate_watermark_save">
                         <input type="hidden" name="watermark_id" id="watermark_id" value="<?php echo esc_attr($watermark_id); ?>">
                         
+                        <?php if (!$is_edit_mode) { $this->renderPresets(); } ?>
+
                         <?php $this->renderFormTabs($tabs_config, $watermark_data); ?>
 
                         <?php $this->renderFormContent($tabs_config, $watermark_data); ?>
@@ -187,6 +189,115 @@ class AddWatermarkPage
                 </div>
             </div>
         </div>
+        <?php
+    }
+
+    /**
+     * Quick-start presets: one click fills the form with a proven layout.
+     * Only the form is changed; nothing is saved until the user saves.
+     */
+    private function renderPresets(): void
+    {
+        $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        if ($site === '') {
+            $site = wp_parse_url(home_url(), PHP_URL_HOST);
+        }
+        $year = gmdate('Y');
+        $presets = [
+            'copyright' => [
+                'icon'  => 'dashicons-editor-textcolor',
+                'label' => __('Copyright line', 'ultimate-watermark'),
+                'hint'  => __('Small text, bottom right', 'ultimate-watermark'),
+                'data'  => ['name' => __('Copyright line', 'ultimate-watermark'), 'watermark_type' => 'text', 'watermark_text' => '© ' . $year . ' ' . $site, 'watermark_font_size' => 22, 'watermark_color' => '#ffffff', 'watermark_font_weight' => 'normal', 'watermark_position' => 'bottom-right', 'watermark_opacity' => 70, 'watermark_rotation' => 0, 'watermark_tile' => '0', 'watermark_offset_x' => 2, 'watermark_offset_y' => 2, 'watermark_offset_unit' => 'percentage'],
+            ],
+            'stock' => [
+                'icon'  => 'dashicons-grid-view',
+                'label' => __('Stock-photo pattern', 'ultimate-watermark'),
+                'hint'  => __('Diagonal text repeated over the image', 'ultimate-watermark'),
+                'data'  => ['name' => __('Stock-photo pattern', 'ultimate-watermark'), 'watermark_type' => 'text', 'watermark_text' => $site, 'watermark_font_size' => 40, 'watermark_color' => '#ffffff', 'watermark_font_weight' => 'bold', 'watermark_position' => 'center', 'watermark_opacity' => 25, 'watermark_rotation' => -30, 'watermark_tile' => '1', 'watermark_tile_spacing' => 80],
+            ],
+            'sample' => [
+                'icon'  => 'dashicons-format-image',
+                'label' => __('Preview / sample stamp', 'ultimate-watermark'),
+                'hint'  => __('Large word across the centre', 'ultimate-watermark'),
+                'data'  => ['name' => __('Preview stamp', 'ultimate-watermark'), 'watermark_type' => 'text', 'watermark_text' => __('PREVIEW', 'ultimate-watermark'), 'watermark_font_size' => 120, 'watermark_color' => '#ffffff', 'watermark_font_weight' => 'bold', 'watermark_position' => 'center', 'watermark_opacity' => 35, 'watermark_rotation' => -30, 'watermark_tile' => '0'],
+            ],
+            'logo' => [
+                'icon'  => 'dashicons-format-image',
+                'label' => __('Logo in the corner', 'ultimate-watermark'),
+                'hint'  => __('Your logo at 20% of the image width', 'ultimate-watermark'),
+                'data'  => ['name' => __('Logo in the corner', 'ultimate-watermark'), 'watermark_type' => 'image', 'watermark_size_type' => 'scaled', 'watermark_scale_percentage' => 20, 'watermark_position' => 'bottom-right', 'watermark_opacity' => 80, 'watermark_rotation' => 0, 'watermark_tile' => '0', 'watermark_offset_x' => 2, 'watermark_offset_y' => 2, 'watermark_offset_unit' => 'percentage'],
+            ],
+            'logo_pattern' => [
+                'icon'  => 'dashicons-screenoptions',
+                'label' => __('Logo pattern', 'ultimate-watermark'),
+                'hint'  => __('Faint logo repeated across the image', 'ultimate-watermark'),
+                'data'  => ['name' => __('Logo pattern', 'ultimate-watermark'), 'watermark_type' => 'image', 'watermark_size_type' => 'scaled', 'watermark_scale_percentage' => 15, 'watermark_position' => 'center', 'watermark_opacity' => 25, 'watermark_rotation' => 0, 'watermark_tile' => '1', 'watermark_tile_spacing' => 60],
+            ],
+        ];
+        /**
+         * Filter the quick-start presets shown when creating a watermark.
+         *
+         * @param array $presets id => [icon, label, hint, data(field => value)].
+         */
+        $presets = (array) apply_filters('ultimate_watermark_presets', $presets);
+        if (empty($presets)) {
+            return;
+        }
+        ?>
+        <div class="uw-presets" aria-labelledby="uw-presets-title">
+            <div class="uw-presets-head">
+                <h3 id="uw-presets-title"><?php esc_html_e('Start from a preset', 'ultimate-watermark'); ?></h3>
+                <p class="description"><?php esc_html_e('Fills in the form below. You can change anything before saving.', 'ultimate-watermark'); ?></p>
+            </div>
+            <div class="uw-presets-list">
+                <?php foreach ($presets as $id => $preset) : ?>
+                    <button type="button" class="uw-preset" data-preset="<?php echo esc_attr(wp_json_encode($preset['data'])); ?>" aria-pressed="false">
+                        <span class="dashicons <?php echo esc_attr($preset['icon']); ?>" aria-hidden="true"></span>
+                        <strong><?php echo esc_html($preset['label']); ?></strong>
+                        <span><?php echo esc_html($preset['hint']); ?></span>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+            <p class="uw-presets-status" role="status" aria-live="polite"></p>
+        </div>
+        <script>
+        (function ($) {
+            'use strict';
+            function setField(name, value) {
+                var $f = $('#ultimate-watermark-form [name="' + name + '"]');
+                if (!$f.length) { return; }
+                if ($f.is(':radio')) {
+                    $f.filter('[value="' + value + '"]').prop('checked', true).trigger('change');
+                } else if ($f.is(':checkbox')) {
+                    $f.filter(':checkbox').prop('checked', String(value) === '1').trigger('change');
+                } else if (name === 'watermark_position') {
+                    var $grid = $('.position-option[data-value="' + value + '"]').closest('.position-selector-container');
+                    $grid.find('.position-option').removeClass('selected').attr('aria-checked', 'false')
+                        .filter('[data-value="' + value + '"]').addClass('selected').attr('aria-checked', 'true');
+                    $f.val(value).trigger('change');
+                } else {
+                    $f.val(value).trigger('input').trigger('change');
+                }
+            }
+            $(document).on('click', '.uw-preset', function () {
+                var data = $(this).data('preset') || {};
+                // Type first: it shows or hides the text / image sections.
+                if (data.watermark_type) { setField('watermark_type', data.watermark_type); }
+                $.each(data, function (k, v) { if (k !== 'watermark_type') { setField(k, v); } });
+                $('.uw-preset').attr('aria-pressed', 'false').removeClass('is-active');
+                $(this).attr('aria-pressed', 'true').addClass('is-active');
+                var msg = data.watermark_type === 'image'
+                    ? '<?php echo esc_js(__('Preset applied. Now choose your logo under Image Settings, then save.', 'ultimate-watermark')); ?>'
+                    : '<?php echo esc_js(__('Preset applied. Check the text, then save.', 'ultimate-watermark')); ?>';
+                $('.uw-presets-status').text(msg);
+                // Show the preset on the preview photo (server-rendered).
+                if (window.AddWatermarkPage && typeof window.AddWatermarkPage.updatePreview === 'function') {
+                    window.AddWatermarkPage.updatePreview();
+                }
+            });
+        })(jQuery);
+        </script>
         <?php
     }
 
@@ -436,6 +547,21 @@ class AddWatermarkPage
             do_action('ultimate_watermark_after_textarea_field', $field_name, $field_config, $value);
             ?>
         </div>
+        <?php if ($field_name === 'watermark_text' && !\MantraBrain\UltimateWatermark\Admin\Upsell::isPro()) : ?>
+            <div class="uw-pro-preview uw-pro-preview--placeholders">
+                <h4>
+                    <span class="dashicons dashicons-editor-code" aria-hidden="true"></span>
+                    <?php esc_html_e('Text that fills itself in', 'ultimate-watermark'); ?>
+                    <?php echo \MantraBrain\UltimateWatermark\Admin\Upsell::badge('placeholders'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in badge(). ?>
+                </h4>
+                <p><?php esc_html_e('Pro adds 45+ placeholders that change for every image, such as:', 'ultimate-watermark'); ?></p>
+                <div class="uw-pro-preview-chips">
+                    <?php foreach (['{{site_name}}', '© {{copyright_year}}', '{{image_title}}', '{{post_title}}', '{{camera_model}}', '{{aperture}}', '{{user_display_name}}'] as $chip) : ?>
+                        <button type="button" data-uw-upsell="placeholders" data-uw-placement="placeholder-chip"><?php echo esc_html($chip); ?></button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
         <?php if (isset($field_config['description'])): ?>
             <p class="description"><?php echo wp_kses_post($field_config['description']); ?></p>
         <?php endif; ?>
@@ -449,15 +575,17 @@ class AddWatermarkPage
     {
         ?>
         <label for="<?php echo esc_attr($field_name); ?>"><?php echo esc_html($field_config['label']); ?></label>
-        <input type="number" 
-               id="<?php echo esc_attr($field_name); ?>" 
-               name="<?php echo esc_attr($field_name); ?>" 
-               value="<?php echo esc_attr($value); ?>" 
-               min="<?php echo esc_attr($field_config['min'] ?? ''); ?>"
-               max="<?php echo esc_attr($field_config['max'] ?? ''); ?>">
-        <?php if (isset($field_config['unit'])): ?>
-            <span class="unit"><?php echo esc_html($field_config['unit']); ?></span>
-        <?php endif; ?>
+        <div class="uw-number-wrap<?php echo isset($field_config['unit']) ? ' has-unit' : ''; ?>">
+            <input type="number"
+                   id="<?php echo esc_attr($field_name); ?>"
+                   name="<?php echo esc_attr($field_name); ?>"
+                   value="<?php echo esc_attr($value); ?>"
+                   min="<?php echo esc_attr($field_config['min'] ?? ''); ?>"
+                   max="<?php echo esc_attr($field_config['max'] ?? ''); ?>">
+            <?php if (isset($field_config['unit'])): ?>
+                <span class="unit" aria-hidden="true"><?php echo esc_html($field_config['unit']); ?></span>
+            <?php endif; ?>
+        </div>
         <?php
     }
 
@@ -845,12 +973,12 @@ class AddWatermarkPage
                         ]
                     ],
                     'template_name' => [
-                        'label' => __('Template Name', 'ultimate-watermark'),
+                        'label' => __('Name and description', 'ultimate-watermark'),
                         'fields' => [
                             'name' => [
                                 'type' => 'text',
                                 'label' => __('Name', 'ultimate-watermark'),
-                                'placeholder' => __('Enter a name for this watermark template', 'ultimate-watermark'),
+                                'placeholder' => __('e.g. Site copyright', 'ultimate-watermark'),
                                 'required' => true,
                                 'column' => 'left',
                                 'sanitize_callback' => [$this, 'sanitizeText'],
@@ -1102,6 +1230,26 @@ class AddWatermarkPage
     }
 
     /**
+     * Labels of the rule conditions the Pro add-on registers (for previews).
+     */
+    private function getProConditionLabels(): array
+    {
+        return [
+            'image_width'        => __('Image Width', 'ultimate-watermark'),
+            'image_height'       => __('Image Height', 'ultimate-watermark'),
+            'image_orientation'  => __('Image Orientation', 'ultimate-watermark'),
+            'image_aspect_ratio' => __('Aspect Ratio', 'ultimate-watermark'),
+            'file_type'          => __('File Type', 'ultimate-watermark'),
+            'file_size'          => __('File Size', 'ultimate-watermark'),
+            'date_range'         => __('Upload Date', 'ultimate-watermark'),
+            'user_role'          => __('User Role', 'ultimate-watermark'),
+            'post_category'      => __('Post Category', 'ultimate-watermark'),
+            'product_cat'        => __('Product Category', 'ultimate-watermark'),
+            'product_tag'        => __('Product Tag', 'ultimate-watermark'),
+        ];
+    }
+
+    /**
      * Render rules manager with list/table interface
      */
     public function renderRulesManager(): void
@@ -1197,6 +1345,13 @@ class AddWatermarkPage
                                 </button>
                             </div>
 
+                            <?php if (!\MantraBrain\UltimateWatermark\Admin\Upsell::isPro()) : ?>
+                                <p class="description uw-rules-pro-hint">
+                                    <?php esc_html_e('Need image width, orientation, file type, upload date, user role or WooCommerce product category?', 'ultimate-watermark'); ?>
+                                    <?php echo \MantraBrain\UltimateWatermark\Admin\Upsell::badge('rules', __('11 more in Pro', 'ultimate-watermark')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in badge(). ?>
+                                </p>
+                            <?php endif; ?>
+
                             <div class="conditions-list" id="rule-conditions-list">
                                 <!-- Conditions added dynamically -->
                             </div>
@@ -1236,6 +1391,8 @@ class AddWatermarkPage
             if (window.wp && wp.hooks) {
                 conditionTypes = wp.hooks.applyFilters('uwm_condition_types', conditionTypes);
             }
+            // Free: list the conditions Pro adds, as previews that explain the upgrade.
+            var proConditionTypes = <?php echo wp_json_encode(\MantraBrain\UltimateWatermark\Admin\Upsell::isPro() ? [] : array_values(array_diff_key($this->getProConditionLabels(), $condition_types))); ?>;
 
             // ========== SYNC STATE → HIDDEN FIELD ==========
             function syncState() {
@@ -1394,6 +1551,13 @@ class AddWatermarkPage
                 var typeOptions = '<option value=""><?php esc_html_e('Select condition type...', 'ultimate-watermark'); ?></option>';
                 for (var key in conditionTypes) {
                     typeOptions += '<option value="' + key + '"' + (preType === key ? ' selected' : '') + '>' + escHtml(conditionTypes[key].label) + '</option>';
+                }
+                if (proConditionTypes.length) {
+                    typeOptions += '<optgroup label="<?php echo esc_js(__('More conditions in Pro', 'ultimate-watermark')); ?>">';
+                    proConditionTypes.forEach(function(label) {
+                        typeOptions += '<option value="" data-uw-upsell="rules" data-uw-placement="rules-condition">' + escHtml(label) + ' \uD83D\uDD12</option>';
+                    });
+                    typeOptions += '</optgroup>';
                 }
 
                 var html =
@@ -2284,7 +2448,7 @@ class AddWatermarkPage
                     </div>
 
                     <div class="upgrade-cta">
-                        <a href="https://mantrabrain.com/plugins/ultimate-watermark#pricing" target="_blank" class="btn btn-primary btn-large">
+                        <a href="<?php echo esc_url(\MantraBrain\UltimateWatermark\Admin\Upsell::url('limit-page')); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-large">
                             <span class="dashicons dashicons-unlock"></span>
                             <?php esc_html_e('Upgrade to Pro Now', 'ultimate-watermark'); ?>
                         </a>
